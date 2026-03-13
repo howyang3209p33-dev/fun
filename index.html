@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dodge Game</title>
+<style>
+body{
+    background:#111;
+    color:white;
+    text-align:center;
+    font-family:Arial;
+}
+
+#game{
+    width:400px;
+    height:500px;
+    background:black;
+    margin:auto;
+    position:relative;
+    overflow:hidden;
+    border:3px solid white;
+}
+
+#player{
+    width:40px;
+    height:40px;
+    background:cyan;
+    position:absolute;
+    bottom:10px;
+    left:180px;
+}
+
+.enemy{
+    width:40px;
+    height:40px;
+    background:red;
+    position:absolute;
+    top:0;
+}
+
+#score{
+    font-size:20px;
+}
+
+#gameover{
+    position:absolute;
+    top:200px;
+    width:100%;
+    font-size:30px;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Dodge the Blocks</h1>
+<p id="score">Score: 0</p>
+
+<div id="game">
+<div id="player"></div>
+<div id="gameover">GAME OVER</div>
+</div>
+
+<script>
+
+let player = document.getElementById("player");
+let game = document.getElementById("game");
+let scoreText = document.getElementById("score");
+let gameoverText = document.getElementById("gameover");
+
+let playerX = 180;
+let score = 0;
+let gameRunning = true;
+
+let keys = {};
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function movePlayer(){
+
+    if(!gameRunning) return;
+
+    if(keys["ArrowLeft"] && playerX > 0){
+        playerX -= 5;
+    }
+
+    if(keys["ArrowRight"] && playerX < 360){
+        playerX += 5;
+    }
+
+    player.style.left = playerX + "px";
+
+}
+
+setInterval(movePlayer,16);
+
+function spawnEnemy(){
+
+    if(!gameRunning) return;
+
+    let enemy = document.createElement("div");
+    enemy.classList.add("enemy");
+
+    let x = Math.random()*360;
+    enemy.style.left = x + "px";
+
+    game.appendChild(enemy);
+
+    let y = 0;
+
+    let fall = setInterval(function(){
+
+        if(!gameRunning){
+            clearInterval(fall);
+            enemy.remove();
+            return;
+        }
+
+        y += 4;
+        enemy.style.top = y + "px";
+
+        let playerRect = player.getBoundingClientRect();
+        let enemyRect = enemy.getBoundingClientRect();
+
+        if(
+            playerRect.left < enemyRect.right &&
+            playerRect.right > enemyRect.left &&
+            playerRect.top < enemyRect.bottom &&
+            playerRect.bottom > enemyRect.top
+        ){
+            gameOver();
+        }
+
+        if(y > 500){
+            clearInterval(fall);
+            enemy.remove();
+            score++;
+            scoreText.innerText = "Score: " + score;
+        }
+
+    },30);
+
+}
+
+function gameOver(){
+
+    if(!gameRunning) return;
+
+    gameRunning = false;
+
+    gameoverText.style.display = "block";
+
+    setTimeout(()=>{
+        location.reload();
+    },2000);
+
+}
+
+setInterval(spawnEnemy,1000);
+
+</script>
+
+</body>
+</html>
